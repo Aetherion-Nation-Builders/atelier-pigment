@@ -432,18 +432,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("PhotoCraft launch profile: {error}");
+    eprintln!("Atelier Pigment launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("PhotoCraft launch profile: {error}");
+            eprintln!("Atelier Pigment launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("PhotoCraft Nightly")
+            .set_title("Atelier Pigment Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -903,16 +903,16 @@ fn main() -> eframe::Result {
                 use photocraft_ui_egui::i18n;
                 let message = if previous_nightly_unclean {
                     i18n::t(
-                        "The previous PhotoCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent.",
+                        "The previous Atelier Pigment Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent.",
                     )
                 } else {
                     i18n::t(
-                        "PhotoCraft Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable.",
+                        "Atelier Pigment Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable.",
                     )
                 };
                 photocraft_ui_egui::notices::post(
                     &mut app,
-                    i18n::t("PhotoCraft Nightly"),
+                    i18n::t("Atelier Pigment Nightly"),
                     vec![message.to_owned()],
                     craft::theme::variant::Tone::Neutral,
                     None,

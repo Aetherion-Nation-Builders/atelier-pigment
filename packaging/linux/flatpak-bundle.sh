@@ -76,13 +76,13 @@ exec /app/libexec/photocraft-bin \
 WRAPPER
   chmod 755 "$WORK/stage/bin/photocraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=PhotoCraft$|Name=PhotoCraft Nightly|" \
+      -e "s|^Name=Atelier Pigment$|Name=Atelier Pigment Nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.photocraft.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>PhotoCraft</name>|<name>PhotoCraft Nightly</name>|g" \
+      -e "s|<name>Atelier Pigment</name>|<name>Atelier Pigment Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml" >"$WORK/stage/share/metainfo/$FLATPAK_ID.metainfo.xml"

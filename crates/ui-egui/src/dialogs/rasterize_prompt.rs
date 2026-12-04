@@ -143,7 +143,7 @@ fn stale_document(app: &PhotocraftApp, doc: u64) -> Option<String> {
 /// patch lands on the rasterized layer (#12121). Cancel does nothing.
 pub fn open_patch(app: &mut PhotocraftApp, kind: Kind, layer: photocraft_doc::LayerId, params: Value) -> DialogId {
     let prompt = StandardPrompt::custom(tl!(kind.message()).to_owned())
-        .title(tl!("PhotoCraft").to_owned())
+        .title(tl!("Atelier Pigment").to_owned())
         .button(PromptChoice::Proceed, tl!("OK").to_owned())
         .button(PromptChoice::Cancel, tl!("Cancel").to_owned())
         .tag(Rasterize { kind, doc: active_doc(app), layer: layer.0, filter: None, patch: Some(params) });
