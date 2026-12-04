@@ -25,3 +25,10 @@ stays in PhotoCraft's own repository. License: see `LICENSE.txt`.
 
 `packaging/icons.sh` (needs resvg; iconutil on macOS for the .icns). The committed renders were
 made from the same SVG with cairosvg and Pillow.
+
+## Nightly channel
+
+The nightly icons (`photocraft-nightly.png`, `photocraft-nightly-1024.png`, `photocraft-nightly.ico`,
+`photocraft-nightly.icns`) are the same artwork in a deeper, cooler night tone, generated from the
+256 px and 1024 px masters with Pillow; alpha and padding are unchanged. The recipe and the
+input and output hashes are in [`nightly-provenance.json`](nightly-provenance.json).
