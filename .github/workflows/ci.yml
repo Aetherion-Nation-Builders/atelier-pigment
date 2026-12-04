@@ -221,7 +221,7 @@ jobs:
       shard-archives: true
       # The tests and panic_hunt with `--locked --features heif` (TEST_TARGETS in xtask/src/main.rs).
       # Atelier: on failure, the failing tests become job annotations (scripts/ci-report-failures.sh).
-      shard-command: bash -c 'set -o pipefail; bash scripts/ci-test-shard.sh --gpu-shard 2>&1 | tee test.log' || { scripts/ci-report-failures.sh test.log; exit 1; }
+      shard-command: "bash -c 'set -o pipefail; bash scripts/ci-test-shard.sh --gpu-shard 2>&1 | tee test.log' || { scripts/ci-report-failures.sh test.log; exit 1; }"
 
   # The Windows tests and Clippy on the same gate, when `platforms` says the run needs them: a
   # `lint` leg runs Clippy, the `build` job builds the tests once into one nextest archive per shard
