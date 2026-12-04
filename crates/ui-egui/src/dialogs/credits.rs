@@ -94,10 +94,14 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, c
         links.push(AboutLink::new(tl!("Report a problem"), crate::links::ISSUES));
     }
     let version = if nightly { nightly_about_version(&version, commit) } else { version };
-    AboutInfo::new(crate::os_window::name_for(identity), tl!("Atelier Pigment — the Nation's image editor. Built on PhotoCraft, open source, in Rust."), version)
-        .community(AboutLink::new(tl!("Join the Nation"), crate::links::DISCORD))
-        .links(links)
-        .built_with("egui · wgpu · photocraft-engine")
+    AboutInfo::new(
+        crate::os_window::name_for(identity),
+        tl!("Atelier Pigment — the Nation's image editor. Built on PhotoCraft, open source, in Rust."),
+        version,
+    )
+    .community(AboutLink::new(tl!("Join the Nation"), crate::links::DISCORD))
+    .links(links)
+    .built_with("egui · wgpu · photocraft-engine")
 }
 
 fn nightly_about_version(version: &str, commit: Option<&str>) -> String {
