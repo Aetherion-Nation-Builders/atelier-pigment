@@ -153,7 +153,7 @@ fn recover_after_panic(app: &mut PhotocraftApp, ctx: &egui::Context) {
             if app.gpu_panic_attempts == 1 {
                 crate::notices::error(
                     app,
-                    tl!("PhotoCraft could not save your unsaved work for recovery after a graphics error; save it yourself.").to_string(),
+                    tl!("Atelier Pigment could not save your unsaved work for recovery after a graphics error; save it yourself.").to_string(),
                 );
             }
             if app.gpu_panic_attempts >= PANIC_RECOVERY_ATTEMPTS {
