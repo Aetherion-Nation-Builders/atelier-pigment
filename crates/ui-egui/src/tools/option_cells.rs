@@ -240,7 +240,7 @@ pub(crate) fn range_alert(app: &mut PhotocraftApp, ui: &egui::Ui, alert: &RangeA
 /// {low} and {high} is required. Restored last valid value.", the range worded as [`range_alert`]
 /// words it, in the field's current unit.
 pub(crate) fn invalid_entry_alert(app: &mut PhotocraftApp, ui: &egui::Ui, alert: &RangeAlert) {
-    let _ = crate::dialogs::alerts::show(app, Alert::restored(tl!("PhotoCraft"), alert, &Env::of(ui)));
+    let _ = crate::dialogs::alerts::show(app, Alert::restored(tl!("Atelier Pigment"), alert, &Env::of(ui)));
 }
 
 /// Opens the range alert for a field whose committed text held no number: the reference keeps the

@@ -213,7 +213,7 @@ fn type_engine_note(ui: &mut egui::Ui) {
     Row::new().show(ui, |ui, _| {
         Icon::new(IconSpec::svg(IconId::new("info"))).label(tl!("Text Engine")).show(ui);
         Text::new(tl!(
-            "PhotoCraft sets every type layer with one text engine: it shapes complex scripts and mixes right-to-left with left-to-right text on the same line."
+            "Atelier Pigment sets every type layer with one text engine: it shapes complex scripts and mixes right-to-left with left-to-right text on the same line."
         ))
         .show(ui);
     });

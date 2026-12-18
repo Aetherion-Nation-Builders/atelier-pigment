@@ -322,7 +322,7 @@ fn open_invalid_entry_alert(app: &mut PhotocraftApp, ui: &egui::Ui, range: &Rang
         tl!("Invalid numeric entry. An integer between {low} and {high} is required. Restored last valid value."),
         &[("low", end(*range.range.start()).as_str()), ("high", end(*range.range.end()).as_str())],
     );
-    let alert = Alert::new(tl!("PhotoCraft").to_owned(), message);
+    let alert = Alert::new(tl!("Atelier Pigment").to_owned(), message);
     // An `Err` is the alert that was not opened because one is already up.
     let _ = app.framework.dialogs.open_unless_open(HostedAlert::new(alert));
 }

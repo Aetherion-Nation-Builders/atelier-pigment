@@ -489,7 +489,7 @@ fn invoke_file_commands(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, 
                             let name = crate::file_open::display_name(&path);
                             let title = crate::i18n::fmt(tl!("{name} can't keep everything in this document"), &[("name", name.as_str())]);
                             let mut lines = losses;
-                            lines.push(tl!("Choose a format that keeps it, such as PhotoCraft (.pcraft), or save a copy.").to_string());
+                            lines.push(tl!("Choose a format that keeps it, such as Atelier Pigment (.pcraft), or save a copy.").to_string());
                             crate::notices::post(app, title, lines, craft::theme::variant::Tone::Neutral, None);
                             app.save_dialog_flow(None, choices, false, true)
                         }
@@ -572,7 +572,7 @@ pub(crate) fn wia_no_device_text(result: &Value) -> Option<(&'static str, &'stat
         Some((tl!("No WIA-compatible device was found."), tl!("Check that the device is connected to the computer and switched on.")))
     } else {
         Some((
-            tl!("PhotoCraft cannot search for WIA devices yet."),
+            tl!("Atelier Pigment cannot search for WIA devices yet."),
             tl!("A connected scanner or camera is not found either; importing through WIA is not available in this version."),
         ))
     }

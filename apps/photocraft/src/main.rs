@@ -299,14 +299,14 @@ fn claim_single_instance(
                 single_instance::Launch::Unconfirmed(reason) => {
                     log::warn!("file-open handoff unconfirmed: {reason}");
                     let message = photocraft_ui_egui::i18n::t(
-                        "PhotoCraft could not confirm that the running window received the files. Check its tabs before opening them again.",
+                        "Atelier Pigment could not confirm that the running window received the files. Check its tabs before opening them again.",
                     );
                     use std::io::Write as _;
                     let _ = writeln!(std::io::stderr(), "{message}");
                     #[cfg(any(windows, target_os = "linux"))]
                     if startup_report::needs_dialog(control) {
                         let _ = rfd::MessageDialog::new()
-                            .set_title("PhotoCraft")
+                            .set_title("Atelier Pigment")
                             .set_description(message)
                             .set_level(rfd::MessageLevel::Warning)
                             .set_buttons(rfd::MessageButtons::Ok)
@@ -330,11 +330,11 @@ fn claim_single_instance(
 fn x11_unavailable_notice(flatpak_override: Option<&str>) -> (&'static str, Vec<String>) {
     use photocraft_ui_egui::i18n;
     let why = i18n::t(
-        "Preferences › Performance › Linux display server is set to X11, but this session has no X server (DISPLAY is not set), so PhotoCraft opened on Wayland.",
+        "Preferences › Performance › Linux display server is set to X11, but this session has no X server (DISPLAY is not set), so Atelier Pigment opened on Wayland.",
     );
     let fix = match flatpak_override {
         Some(command) => i18n::fmt(
-            i18n::t("A Flatpak gets an X server only without its Wayland socket. To open PhotoCraft on X11 from the next launch on, run: `{command}`"),
+            i18n::t("A Flatpak gets an X server only without its Wayland socket. To open Atelier Pigment on X11 from the next launch on, run: `{command}`"),
             &[("command", command)],
         ),
         None => i18n::t("Install or enable Xwayland, or set the preference back to Auto.").to_owned(),

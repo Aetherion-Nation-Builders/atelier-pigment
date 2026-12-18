@@ -46,7 +46,14 @@ pub fn text(error: &str, renderer: &str, note: Option<&str>, version: &str, log:
 /// the wrong path. Crash recovery can only offer what autosave had written before the window
 /// was lost, so the wording stays conditional.
 pub fn closed_text(error: &str, renderer: &str, note: Option<&str>, version: &str, log: Option<&Path>) -> String {
-    body("Atelier Pigment closed unexpectedly. Documents with unsaved changes may be offered for recovery at the next start.", error, renderer, note, version, log)
+    body(
+        "Atelier Pigment closed unexpectedly. Documents with unsaved changes may be offered for recovery at the next start.",
+        error,
+        renderer,
+        note,
+        version,
+        log,
+    )
 }
 
 fn body(headline: &str, error: &str, renderer: &str, note: Option<&str>, version: &str, log: Option<&Path>) -> String {
@@ -89,7 +96,11 @@ pub fn report(started: bool, error: &str, renderer: &str, note: Option<&str>, ve
             kind: "unexpected-exit",
         }
     } else {
-        Report { title: photocraft_ui_egui::i18n::t("Atelier Pigment could not start"), body: text(error, renderer, note, version, log), kind: "startup-failure" }
+        Report {
+            title: photocraft_ui_egui::i18n::t("Atelier Pigment could not start"),
+            body: text(error, renderer, note, version, log),
+            kind: "startup-failure",
+        }
     }
 }
 

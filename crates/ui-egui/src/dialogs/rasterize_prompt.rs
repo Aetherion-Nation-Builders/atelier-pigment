@@ -167,7 +167,7 @@ pub fn intercept(app: &mut PhotocraftApp, tool: Tool, x: f64, y: f64, pressure: 
 fn gradient_smart_object_alert(app: &mut PhotocraftApp) {
     // The reference application's wording, as measured (#12016).
     let prompt = StandardPrompt::custom(tl!("Could not use the gradient tool because the smart object is not directly editable.").to_owned())
-        .title(tl!("PhotoCraft").to_owned())
+        .title(tl!("Atelier Pigment").to_owned())
         .button(PromptChoice::Proceed, tl!("OK").to_owned())
         .button(PromptChoice::Alternate, tl!("Learn More").to_owned())
         .escape(PromptChoice::Proceed)
@@ -238,7 +238,7 @@ fn open_cam(app: &mut PhotocraftApp, kind: Kind, doc: u64, layer: photocraft_doc
         None => tl!(kind.message()).to_owned(),
     };
     let prompt = StandardPrompt::custom(message)
-        .title(tl!("PhotoCraft").to_owned())
+        .title(tl!("Atelier Pigment").to_owned())
         .button(PromptChoice::Proceed, tl!("OK").to_owned())
         .button(PromptChoice::Cancel, tl!("Cancel").to_owned())
         .tag(Rasterize { kind, doc, layer: layer.0, filter: None, patch: None, cam: Some(Mutex::new(drop)) });

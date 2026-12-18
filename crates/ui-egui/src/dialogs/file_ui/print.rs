@@ -213,7 +213,7 @@ pub(super) fn driver_properties(
 ) {
     let Some(dialog) = app.framework.dialogs.get_mut::<HostedPrint>() else { return };
     let Some(parent) = parent else {
-        dialog.set_message(Some(Label::from(tl!("Printer Properties needs an open PhotoCraft window."))));
+        dialog.set_message(Some(Label::from(tl!("Printer Properties needs an open Atelier Pigment window."))));
         return;
     };
     let settings = &dialog.state().settings;
