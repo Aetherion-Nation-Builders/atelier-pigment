@@ -1,0 +1,29 @@
+# Throwaway diagnostics on a verify/* branch; never merged.
+name: Verify io effects_multi
+
+on:
+  push:
+    branches: ["verify/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  io-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - name: Packages
+        run: sudo apt-get update -q && sudo apt-get install -yq libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libgtk-3-dev
+      - name: photocraft-io effects_multi (without heif, as ci.yml's test job)
+        shell: bash
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          set -o pipefail
+          if cargo test -p photocraft-io --locked --test it effects_multi 2>&1 | tee test.log; then echo OK; else
+            grep -E "panicked|FAILED|^test .* \.\.\. FAILED|^    [a-z_:]+$" test.log | head -40 > report.txt
+            echo "::error title=effects_multi::$(sed 's/%/%25/g' report.txt | tr '\n' '|' | cut -c1-3500)"
+            exit 1
+          fi
