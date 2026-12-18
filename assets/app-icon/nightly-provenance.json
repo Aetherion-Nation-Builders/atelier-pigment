@@ -1,0 +1,27 @@
+{
+  "title": "Atelier Pigment nightly icons",
+  "author": "Atelier Pigment contributors (Aetherion Nation)",
+  "license": "MIT OR Apache-2.0",
+  "inputs": [
+    {
+      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png",
+      "sha256": "3f063e37cee4e0317517461ecf74919cc965e69df847a98cc977dbae7dc53d14",
+      "purpose": "Windows/Linux 256 px master"
+    },
+    {
+      "path": "assets/app-icon/photocraft-1024.png",
+      "sha256": "fffb1248014ecad659fd159717883bce4395d2fe19bd1ca802182be6abf0f3f2",
+      "purpose": "macOS 1024 px master"
+    }
+  ],
+  "method": {
+    "kind": "code-generated derivative of the Atelier Pigment app icon",
+    "transform": "Per-channel tone change toward a deeper, cooler night tone (R x0.55, G x0.62, B x0.80 + 20); alpha and padding unchanged. ICO frames 16-256 px as PNG, ICNS from the 1024 px derivative, packed with Pillow."
+  },
+  "outputs": {
+    "photocraft-nightly.png": "b10ccabe22a294a352448b741e244fce454bd40a5ddaaf141fbf697f1c533b09",
+    "photocraft-nightly-1024.png": "9b3c212c8c038dfa70c0f92a7be0fdbd7865333c24c3e60da5d9458e787d4859",
+    "photocraft-nightly.ico": "82f05921d218e0276799c833d68fdc25f8339cd491eb1ed8711d03aeb054ad95",
+    "photocraft-nightly.icns": "93407d243f02c0f0bdaf165e21f4363eed6dcf802bfe431495088405bf3fa7c8"
+  }
+}
