@@ -170,11 +170,10 @@ impl CompactRows {
     /// Draws the tool's rows.
     fn show(&mut self, ui: &mut egui::Ui) {
         match (self.tool, &mut self.tolerance) {
-            (Tool::ColorReplacement, Some(tolerance)) => {
-                let out = crate::bg_eraser_popup::color_replacement_rows(ui, &mut self.brush, tolerance);
+            (_, Some(tolerance)) => {
+                let out = crate::bg_eraser_popup::rows(ui, &mut self.brush, tolerance);
                 (self.key, self.out_of_range) = (out.key, out.out_of_range);
             }
-            (_, Some(tolerance)) => self.key = crate::bg_eraser_popup::rows(ui, &mut self.brush, tolerance),
             (Tool::Healing, None) => {
                 let out = crate::bg_eraser_popup::healing_rows(ui, &mut self.brush);
                 (self.key, self.out_of_range) = (out.key, out.out_of_range);
@@ -525,11 +524,13 @@ fn field_view(props: &mut FieldProps<'_>, ui: &mut egui::Ui) {
     let out = with_rows(picker, compact.as_mut()).show(ui);
     // The closed chip's tooltip, for every tool that shows the chip (#25080).
     if !out.open {
-        let face = &out.response;
-        let at = face.hover_pos().or_else(|| face.has_focus().then(|| face.rect.center()));
-        // The picker already owns a tooltip stage for its response id.
-        let tip_id = face.id.with("chip-tip");
-        tooltip::at_pointer(ui, tip_id, Some(&TooltipSpec::new(tl!("Click to open the Brush Preset picker")).into()), at, face.is_pointer_button_down_on());
+        let mut face = out.response.clone();
+        // The picker already owns a tooltip stage for its response id. Use a separate stage, but
+        // keep the actual chip rect so the standard control tooltip stays next to the chip.
+        face.id = face.id.with("chip-tip");
+        let hovered = face.hover_pos().is_some_and(|at| face.interact_rect.contains(at));
+        let tip = if hovered { tl!("Click to open the Brush Preset picker") } else { "" };
+        tooltip::attach(&face, &TooltipSpec::new(tip).into());
     }
     let keys = if out.picks.is_empty() { Vec::new() } else { input.keys(ui) };
     props.out.send(FieldEvent(out, keys, compact));
@@ -635,7 +636,7 @@ pub(crate) fn settings_toggle(ui: &mut egui::Ui, app: &mut PhotocraftApp) {
     panel_toggle(ui, app, PanelToggle::BrushSettings);
 }
 
-/// Healing's button beside the brush field runs the existing Window > Clone Source command.
+/// Clone Stamp and Healing run the existing Window > Clone Source command.
 pub(crate) fn clone_source_toggle(ui: &mut egui::Ui, app: &mut PhotocraftApp) {
     panel_toggle(ui, app, PanelToggle::CloneSource);
 }
@@ -652,12 +653,11 @@ fn panel_toggle(ui: &mut egui::Ui, app: &mut PhotocraftApp, panel: PanelToggle) 
         PanelToggle::BrushSettings => ("brush-settings-toggle", "brushSettings", "window.panel.brushSettings"),
         PanelToggle::CloneSource => ("clone-source-toggle", "cloneSource", "window.panel.cloneSource"),
     };
+    let clone_source = matches!(panel, PanelToggle::CloneSource);
+    // Match Window for background tabs, minimized groups, and icon-only flyouts.
+    let shown = if clone_source { crate::panel_docking::window_menu_checked(app, id) } else { crate::panel_docking::is_shown(app, id) };
     let mut toggled = Vec::new();
-    let props = ToggleProps {
-        clone_source: matches!(panel, PanelToggle::CloneSource),
-        shown: crate::panel_docking::is_shown(app, id),
-        toggled: Outbox::new(&mut toggled),
-    };
+    let props = ToggleProps { clone_source, shown, toggled: Outbox::new(&mut toggled) };
     let _ = MemoView::new(key, props, toggle_view).show(ui);
     if !toggled.is_empty()
         && let Err(e) = crate::menus::invoke(app, ui.ctx(), command, json!({}))
@@ -743,3 +743,7 @@ mod gear_order_tests;
 #[cfg(test)]
 #[path = "../brush_picker_columns_tests.rs"]
 mod columns_tests;
+
+#[cfg(test)]
+#[path = "../brush_picker_resize_tests.rs"]
+mod resize_tests;

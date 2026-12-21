@@ -241,6 +241,7 @@ pub(crate) fn base_doc(w: u32, h: u32) -> Document {
 
 /// Largest premultiplied difference between `cpu` and `gpu` pixels, and its index.
 fn worst_diff(cpu: &[[f32; 4]], gpu: &[[f32; 4]]) -> (f32, usize) {
+    assert_eq!(cpu.len(), gpu.len(), "CPU and GPU parity buffers have different pixel counts");
     let mut worst = (0.0f32, 0usize);
     for (i, (c, o)) in cpu.iter().zip(gpu).enumerate() {
         let pc = [c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3]];
@@ -253,6 +254,13 @@ fn worst_diff(cpu: &[[f32; 4]], gpu: &[[f32; 4]]) -> (f32, usize) {
         }
     }
     worst
+}
+
+#[test]
+#[should_panic(expected = "CPU and GPU parity buffers have different pixel counts")]
+fn parity_rejects_a_short_readback_with_matching_pixels() {
+    let pixel = [0.25, 0.5, 0.75, 1.0];
+    worst_diff(&[pixel, pixel], &[pixel]);
 }
 
 /// One `diff_rect` pass, kept: the whole-texture compositor's pixels and stats and the paged
@@ -599,7 +607,12 @@ fn prefix_partial_damage_context_occlusion_and_budget_are_conservative() {
     doc.layers[2].opacity = 0.4;
     assert!(diff_rect(&mut g, &doc, region, "partial rectangle in a covered chunk").unwrap().prefix_hits > 0);
     let outside = Rect::new(10, 260, 50, 290);
-    assert_eq!(diff_rect(&mut g, &doc, outside, "outside the document").unwrap().prefix_hits, 0);
+    // Readback clips to the document, while the CPU compositor keeps the requested extent.
+    for (mode, comp) in [("whole", &mut g.comp), ("paged", &mut g.paged)] {
+        let (pixels, stats) = photocraft_gpu::render_to_vec_stats(comp, &g.device, &g.queue, &doc, outside).unwrap();
+        assert!(pixels.is_empty(), "{mode}: out-of-document readback must be empty");
+        assert_eq!(stats.prefix_hits, 0, "{mode}: out-of-document readback must not hit the prefix cache");
+    }
     doc.layers[2].opacity = 0.7;
     assert!(diff_rect(&mut g, &doc, region, "same partial rectangle").unwrap().prefix_hits > 0);
     doc.layers[0].surface_mut().unwrap().write_pixel(280, 245, &[1.0, 0.0, 1.0, 0.9]);
@@ -1049,6 +1062,23 @@ fn adjustment_layers() {
             d.layers.push(a);
             check(&mut g, &d, &format!("{} {mode:?}", adj.label()));
         }
+    }
+}
+
+/// 8-bit Threshold on colours whose luminosity is a rounding tie (#26664): at the level each one
+/// reaches and at the next, the kernel splits where `threshold_white` does.
+#[test]
+fn threshold_ties_split_like_the_cpu() {
+    let Some(mut g) = gpu() else { return };
+    let ties: [([u8; 3], u8); 6] = [([0, 50, 0], 30), ([0, 0, 50], 5), ([5, 0, 0], 1), ([255, 0, 0], 76), ([131, 109, 99], 114), ([128, 128, 128], 128)];
+    let data: Vec<f32> = ties.iter().flat_map(|(c, _)| [c[0], c[1], c[2], 255]).map(|v| f32::from(v) / 255.0).collect();
+    for level in ties.iter().flat_map(|&(_, level)| [level, level + 1]) {
+        let mut d = Document::new("t", Size::new(ties.len() as u32, 1), ColorMode::Rgb, SampleType::U8);
+        let mut l = Layer::raster("ties", PixelFormat::RGBA8);
+        l.surface_mut().unwrap().write_region(d.bounds(), &data);
+        d.layers.push(l);
+        d.layers.push(Layer::new("th", LayerContent::Adjustment(Adjustment::Threshold { level: f32::from(level) / 255.0 })));
+        check(&mut g, &d, &format!("threshold ties at {level}"));
     }
 }
 
@@ -3930,6 +3960,19 @@ fn pattern_fill_layers() {
     }
 }
 
+#[test]
+fn quarter_turn_pattern_fills_match_the_cpu() {
+    let Some(mut g) = gpu() else { return };
+    let pat = checker_pattern();
+    for angle in [90.0, -90.0] {
+        let mut d = base_doc(22, 22);
+        d.patterns.push(pat.clone());
+        let fill = Fill::Pattern { name: pat.name.clone(), id: pat.id.clone(), scale: 1.0, angle, link: false, phase: (0.0, 0.0) };
+        d.layers.push(Layer::new("Pattern Fill", LayerContent::Fill(fill)));
+        check(&mut g, &d, &format!("pattern fill angle {angle}"));
+    }
+}
+
 /// An RGB pattern paints in the document's mode: grey in a Grayscale document, CMYK colours in
 /// a CMYK one (fills and Pattern Overlay), on the GPU as on the CPU.
 #[test]
@@ -4461,6 +4504,9 @@ fn affine_stack(depth: SampleType, n: u32) -> Document {
     }
     d
 }
+
+#[path = "foreground_cache_tests.rs"]
+mod foreground_cache_tests;
 
 /// #5973 (P60/P61): the layers above a layer edited twice in a row are cached as three renders
 /// of them and drawn in one pass from then on. Every render stays within the CPU tolerance, the
