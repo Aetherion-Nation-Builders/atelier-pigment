@@ -163,7 +163,14 @@ jobs:
         # the rules). The web leg keeps every crate's sources so the browser bundle's 24 MiB size
         # gate stays covered before merge, and the step fails open to every leg when the diff base
         # is unavailable in the shallow checkout.
-        run: python3 scripts/ci-select-pr-legs.py "$BASE" "$EVENT" "$FULL"
+        # Atelier: Linux only. A Windows runner bills double and upstream's own CI covers Windows for
+        # the code every sync brings in, so `windows` is always false here; the `windows` job keeps
+        # upstream's condition word for word (scripts/test-ci-full-ci-on-request.py reads it). Drop the
+        # override when preparing a Windows release.
+        run: |
+          GITHUB_OUTPUT="$RUNNER_TEMP/legs" python3 scripts/ci-select-pr-legs.py "$BASE" "$EVENT" "$FULL"
+          grep -v '^windows=' "$RUNNER_TEMP/legs" >> "$GITHUB_OUTPUT"
+          echo "windows=false" >> "$GITHUB_OUTPUT"
 
   # The Linux gate (craft-common-actions gate.yml). Its `lint` leg runs the checks that need no test
   # build. The `build` job builds the tests once and writes one nextest archive per shard
@@ -260,9 +267,8 @@ jobs:
   windows:
     needs: [platforms, reuse]
     # The same rule as the gate.
-    # Atelier: Linux only. A Windows runner bills double and upstream's own CI covers Windows for
-    # the code every sync brings in. Drop `false &&` when preparing a Windows release.
-    if: ${{ false && !cancelled() && needs.reuse.outputs.run == '' && needs.platforms.outputs.windows == 'true' && (github.event_name != 'pull_request' || github.event.label.name == 'run-ci' || ((github.event.action != 'labeled' || github.event.label.name == 'full-ci') && (contains(github.event.pull_request.labels.*.name, 'full-ci') || ((startsWith(github.head_ref, 'autocraft-train/') || startsWith(github.head_ref, 'integration-')) && github.event.pull_request.head.repo.full_name == github.repository)))) }}
+    # Atelier: off here through `platforms` (its `windows` output is always false); see that job.
+    if: ${{ !cancelled() && needs.reuse.outputs.run == '' && needs.platforms.outputs.windows == 'true' && (github.event_name != 'pull_request' || github.event.label.name == 'run-ci' || ((github.event.action != 'labeled' || github.event.label.name == 'full-ci') && (contains(github.event.pull_request.labels.*.name, 'full-ci') || ((startsWith(github.head_ref, 'autocraft-train/') || startsWith(github.head_ref, 'integration-')) && github.event.pull_request.head.repo.full_name == github.repository)))) }}
     uses: ./.github/workflows/windows-xwin-gate.yml
     with:
       exclude: photocraft-web photocraft-web-boot ${{ needs.platforms.outputs.windows_gpu == 'false' && 'photocraft-gpu' || '' }} ${{ needs.platforms.outputs.windows_skip }}
