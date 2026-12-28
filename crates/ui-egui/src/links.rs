@@ -16,8 +16,12 @@ pub const TUTORIALS: &str = "https://www.aetherionnnation.com/tutorials";
 pub const GITHUB: &str = "https://github.com/Aetherion-Nation-Builders/atelier-pigment";
 pub const ISSUES: &str = "https://github.com/Aetherion-Nation-Builders/atelier-pigment/issues";
 /// The user guide page about painting on a Smart Object (`docs/user/guides/paint-on-a-smart-object.md`), which the
-/// Classic gradient's Smart Object alert opens with Learn More (#12584). Ours: the guide as it is in this repository.
+/// Classic gradient's Smart Object alert (#12584) and the painting tools' rasterize question (#28508) open with Learn More.
+/// Ours: the guide as it is in this repository.
 pub const SMART_OBJECT_HELP: &str = "https://github.com/Aetherion-Nation-Builders/atelier-pigment/blob/main/docs/user/guides/paint-on-a-smart-object.md";
+/// The user guide page about painting on a type layer (`docs/user/guides/paint-on-a-type-layer.md`), which the painting
+/// tools' rasterize question opens with Learn More (#28508). Ours: the guide as it is in this repository.
+pub const TYPE_LAYER_HELP: &str = "https://github.com/Aetherion-Nation-Builders/atelier-pigment/blob/main/docs/user/guides/paint-on-a-type-layer.md";
 
 /// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
 pub const COMMANDS: &[(&str, &str)] =
